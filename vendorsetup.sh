@@ -49,6 +49,7 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_DELETE_AROMAFM=1
     export FOX_ENABLE_APP_MANAGER=1
     export FOX_SETTINGS_ROOT_DIRECTORY=/persist/OFRP
+    export FOX_ALLOW_EARLY_SETTINGS_LOAD=1
     export FOX_RESET_SETTINGS=1
 
     #OFR binary files
