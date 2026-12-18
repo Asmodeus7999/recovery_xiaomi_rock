@@ -86,7 +86,10 @@ Return<void> BootControl::markBootSuccessful(markBootSuccessful_cb _hidl_cb) {
 
 Return<void> BootControl::setActiveBootSlot(uint32_t slot, setActiveBootSlot_cb _hidl_cb) {
     struct CommandResult cr;
-    if (impl_.SetActiveBootSlot(slot) && implext_.SetBootRegionSlot(slot)) {
+    if (impl_.SetActiveBootSlot(slot)) {
+        if (!implext_.SetBootRegionSlot(slot)) {
+            LOG(WARNING) << "SetBootRegionSlot failed, continuing with misc/para slot switch";
+        }
         cr.success = true;
         cr.errMsg = "Success";
     } else {

@@ -70,6 +70,21 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export OF_FL_PATH1=/sys/class/leds/flashlight
     export OF_FL_PATH2=/sys/class/leds/torch-light0
 
+	# Device tree patches (bootctrl & BoardConfig)
+	_DT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+	if [ -f "$_DT_DIR/bootctrl/BootControl.cpp" ] && grep -q 'impl_.SetActiveBootSlot(slot) && implext_.SetBootRegionSlot(slot)' "$_DT_DIR/bootctrl/BootControl.cpp"; then
+		python3 -c '
+p = "'"$_DT_DIR"'/bootctrl/BootControl.cpp"
+s = open(p).read()
+old = "    if (impl_.SetActiveBootSlot(slot) && implext_.SetBootRegionSlot(slot)) {\n        cr.success = true;\n        cr.errMsg = \"Success\";\n    }"
+new = "    if (impl_.SetActiveBootSlot(slot)) {\n        if (!implext_.SetBootRegionSlot(slot)) {\n            LOG(WARNING) << \"SetBootRegionSlot failed, continuing with misc/para slot switch\";\n        }\n        cr.success = true;\n        cr.errMsg = \"Success\";\n    }"
+open(p, "w").write(s.replace(old, new, 1))
+'
+	fi
+	if [ -f "$_DT_DIR/BoardConfig.mk" ] && grep -q -- '--vendor_cmdline $(BOARD_VENDOR_CMDLINE)' "$_DT_DIR/BoardConfig.mk"; then
+		sed -i 's|--vendor_cmdline $(BOARD_VENDOR_CMDLINE)|--vendor_cmdline "$(BOARD_VENDOR_CMDLINE)"|' "$_DT_DIR/BoardConfig.mk"
+	fi
+
 	# let's see what are our build VARs
 	if [ -n "$FOX_BUILD_LOG_FILE" -a -f "$FOX_BUILD_LOG_FILE" ]; then
   	   export | grep "FOX" >> $FOX_BUILD_LOG_FILE
